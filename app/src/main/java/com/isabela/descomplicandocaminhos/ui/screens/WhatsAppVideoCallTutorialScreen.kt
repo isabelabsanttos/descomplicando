@@ -1,0 +1,221 @@
+package com.isabela.descomplicandocaminhos.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.isabela.descomplicandocaminhos.theme.GoldYellow
+import com.isabela.descomplicandocaminhos.theme.PrimaryBlue
+
+@Composable
+fun WhatsAppVideoCallTutorialScreen(onBackClick: () -> Unit) {
+  var activeTab by remember { mutableStateOf(0) } // 0 = Fazer Chamada, 1 = Atender
+  var currentStep by remember { mutableStateOf(0) }
+
+  val makeCallSteps = listOf(
+    "1. Abra a conversa com o contato que você deseja falar no WhatsApp.",
+    "2. Olhe para a parte superior direita da tela e procure pelo ícone de Câmera de Vídeo (📹).",
+    "3. Dê um toque no ícone de Câmera de Vídeo (📹). O celular começará a chamar.",
+    "4. Segure o celular de frente para o seu rosto na altura dos olhos. Fale olhando para a tela!"
+  )
+
+  val receiveCallSteps = listOf(
+    "1. Quando alguém te ligar, seu celular vai tocar alto e a tela mostrará quem está ligando.",
+    "2. Para atender e ligar sua câmera, deslize o botão VERDE (com o ícone da câmera 📹) para CIMA.",
+    "3. Se você não puder atender, toque no botão redondo VERMELHO para recusar a chamada.",
+    "4. Durante a conversa, cuidado para não colocar os dedos na câmera frontal (que fica no topo da tela do celular)."
+  )
+
+  val steps = if (activeTab == 0) makeCallSteps else receiveCallSteps
+
+  // Reset steps on tab change
+  LaunchedEffect(activeTab) {
+    currentStep = 0
+  }
+
+  Column(
+    modifier = Modifier
+      .fillMaxSize()
+      .background(MaterialTheme.colorScheme.background)
+      .padding(16.dp)
+      .verticalScroll(rememberScrollState()),
+    horizontalAlignment = Alignment.CenterHorizontally
+  ) {
+    // Header
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+      Button(
+        onClick = onBackClick,
+        colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue),
+        modifier = Modifier.height(55.dp),
+        shape = RoundedCornerShape(12.dp)
+      ) {
+        Text("Voltar", fontSize = 18.sp, color = Color.White, fontWeight = FontWeight.Bold)
+      }
+
+      Text(
+        "Chamadas de Vídeo",
+        fontSize = 24.sp,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.weight(1f),
+        textAlign = TextAlign.End
+      )
+    }
+
+    Spacer(modifier = Modifier.height(20.dp))
+
+    // Tab buttons
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+      Button(
+        onClick = { activeTab = 0 },
+        modifier = Modifier
+          .weight(1f)
+          .height(75.dp),
+        colors = ButtonDefaults.buttonColors(
+          containerColor = if (activeTab == 0) GoldYellow else MaterialTheme.colorScheme.surface,
+          contentColor = if (activeTab == 0) Color.Black else MaterialTheme.colorScheme.primary
+        ),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+      ) {
+        Text(
+          "📹\nLigar por Vídeo",
+          fontSize = 18.sp,
+          fontWeight = FontWeight.Bold,
+          textAlign = TextAlign.Center,
+          lineHeight = 22.sp
+        )
+      }
+
+      Button(
+        onClick = { activeTab = 1 },
+        modifier = Modifier
+          .weight(1f)
+          .height(75.dp),
+        colors = ButtonDefaults.buttonColors(
+          containerColor = if (activeTab == 1) GoldYellow else MaterialTheme.colorScheme.surface,
+          contentColor = if (activeTab == 1) Color.Black else MaterialTheme.colorScheme.primary
+        ),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+      ) {
+        Text(
+          "🤙\nAtender Chamada",
+          fontSize = 18.sp,
+          fontWeight = FontWeight.Bold,
+          textAlign = TextAlign.Center,
+          lineHeight = 22.sp
+        )
+      }
+    }
+
+    Spacer(modifier = Modifier.height(24.dp))
+
+    // Step display card
+    Card(
+      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+      shape = RoundedCornerShape(18.dp),
+      border = BorderStroke(3.dp, MaterialTheme.colorScheme.primary),
+      modifier = Modifier
+        .fillMaxWidth()
+        .heightIn(min = 220.dp)
+    ) {
+      Column(
+        modifier = Modifier
+          .padding(20.dp)
+          .fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+      ) {
+        Text(
+          "PASSO ${currentStep + 1} DE ${steps.size}",
+          fontSize = 16.sp,
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.secondary,
+          textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+          text = steps[currentStep],
+          fontSize = 24.sp,
+          fontWeight = FontWeight.Medium,
+          lineHeight = 32.sp,
+          color = MaterialTheme.colorScheme.onSurface,
+          textAlign = TextAlign.Center
+        )
+      }
+    }
+
+    Spacer(modifier = Modifier.height(24.dp))
+
+    // Navigation buttons
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+      Button(
+        onClick = { if (currentStep > 0) currentStep-- },
+        enabled = currentStep > 0,
+        modifier = Modifier
+          .weight(1f)
+          .height(65.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
+      ) {
+        Text("← Anterior", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
+      }
+
+      Spacer(modifier = Modifier.width(16.dp))
+
+      Button(
+        onClick = { if (currentStep < steps.size - 1) currentStep++ },
+        enabled = currentStep < steps.size - 1,
+        modifier = Modifier
+          .weight(1f)
+          .height(65.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(
+          containerColor = if (currentStep < steps.size - 1) GoldYellow else Color.LightGray
+        )
+      ) {
+        Text(
+          text = if (currentStep == steps.size - 1) "Fim" else "Próximo →",
+          fontSize = 18.sp,
+          fontWeight = FontWeight.Bold,
+          color = if (currentStep == steps.size - 1) Color.DarkGray else Color.Black
+        )
+      }
+    }
+
+    Spacer(modifier = Modifier.height(30.dp))
+
+    Text(
+      text = "Dica: Chamadas de vídeo ajudam a matar a saudade vendo as pessoas que amamos em tempo real!",
+      fontSize = 18.sp,
+      lineHeight = 24.sp,
+      color = MaterialTheme.colorScheme.onBackground,
+      textAlign = TextAlign.Center,
+      modifier = Modifier.padding(horizontal = 8.dp)
+    )
+  }
+}
